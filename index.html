@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Protocol-X | Intelligence Forensics Suite</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&family=Outfit:wght@300;400;600;800&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --tg-blue: #229ED9;
+            --cyber-green: #00ff88;
+            --deep-space: #020408;
+        }
+
+        body {
+            font-family: 'Outfit', sans-serif;
+            background-color: var(--deep-space);
+            background-image: 
+                radial-gradient(circle at 0% 0%, rgba(0, 255, 136, 0.07) 0%, transparent 50%),
+                radial-gradient(circle at 100% 100%, rgba(34, 158, 217, 0.07) 0%, transparent 50%);
+            color: #e2e8f0;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0;
+            padding: 10px;
+        }
+
+        /* Contenedor Adaptable */
+        .forensic-window {
+            background: rgba(10, 12, 18, 0.9);
+            backdrop-filter: blur(25px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 24px;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+            position: relative;
+            width: 100%;
+            max-width: 450px; /* Tamaño móvil/tablet default */
+            height: 90vh;
+            max-height: 850px;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            transition: all 0.5s ease;
+        }
+
+        /* Ajustes para Pantallas Grandes (PC/TV) */
+        @media (min-width: 1024px) {
+            .forensic-window { max-width: 500px; border-radius: 32px; }
+        }
+
+        @media (min-width: 1920px) { /* TV o Monitores 4K */
+            .forensic-window { max-width: 600px; max-height: 950px; font-size: 1.1rem; }
+            .console-text { font-size: 0.9rem; }
+        }
+
+        .screen { display: none; height: 100%; overflow-y: auto; animation: fadeIn 0.4s ease-out; }
+        .screen.active { display: flex; flex-direction: column; }
+
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+        .tg-float {
+            position: fixed; bottom: 20px; right: 20px;
+            background: var(--tg-blue); width: 55px; height: 55px;
+            border-radius: 50%; display: flex; align-items: center;
+            justify-content: center; font-size: 22px;
+            box-shadow: 0 10px 20px rgba(34, 158, 217, 0.3);
+            z-index: 1000;
+        }
+
+        .console-text { font-family: 'JetBrains Mono', monospace; color: #4ade80; line-height: 1.4; }
+
+        .bubble { max-width: 85%; padding: 12px 16px; border-radius: 18px; font-size: 0.9rem; margin-bottom: 10px; position: relative; }
+        .bubble-in { background: #1e293b; align-self: flex-start; border-bottom-left-radius: 4px; border: 1px solid rgba(255,255,255,0.05); }
+        .bubble-out { background: #064e3b; color: #d1fae5; align-self: flex-end; border-bottom-right-radius: 4px; }
+
+        /* Scrollbar Custom */
+        ::-webkit-scrollbar { width: 4px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.1); border-radius: 10px; }
+    </style>
+</head>
+<body>
+
+    <div class="forensic-window" id="main-container">
+        
+        <div id="scr-intro" class="screen active p-6">
+            <div class="text-center mb-6">
+                <i class="fas fa-terminal text-blue-400 text-3xl mb-3"></i>
+                <h1 class="text-xl font-bold tracking-tighter uppercase">Protocol-X Suite</h1>
+                <p class="text-[10px] text-slate-500 tracking-[0.3em]">MANUAL DE OPERACIONES</p>
+            </div>
+
+            <div class="space-y-4 overflow-y-auto pr-2">
+                <div class="bg-white/5 p-4 rounded-2xl border border-white/10">
+                    <h3 class="text-blue-400 text-xs font-bold mb-2"><i class="fas fa-info-circle mr-2"></i>¿Qué es Protocol-X?</h3>
+                    <p class="text-[11px] text-slate-400 leading-relaxed">Es una herramienta de inteligencia forense diseñada para la recuperación de logs de mensajería mediante la interceptación de paquetes SS7 y reconstrucción de bases de datos remotas.</p>
+                </div>
+
+                <div class="bg-white/5 p-4 rounded-2xl border border-white/10">
+                    <h3 class="text-green-400 text-xs font-bold mb-2"><i class="fas fa-list-ol mr-2"></i>Guía de Uso:</h3>
+                    <ul class="text-[11px] text-slate-400 space-y-2">
+                        <li><b class="text-white">1. Autenticación:</b> Ingrese su código de licencia activo para desbloquear los módulos de inyección.</li>
+                        <li><b class="text-white">2. Identificación:</b> Introduzca el número MSISDN (celular) del objetivo con código de país.</li>
+                        <li><b class="text-white">3. Extracción:</b> El sistema realizará un "Handshake" triple para evadir el cifrado de extremo a extremo.</li>
+                        <li><b class="text-white">4. Visualización:</b> Explore los hilos de conversación recuperados de la caché del servidor.</li>
+                    </ul>
+                </div>
+
+                <div class="p-4 bg-red-500/10 border border-red-500/20 rounded-xl">
+                    <p class="text-[10px] text-red-400 text-center font-bold">ADVERTENCIA: Uso estrictamente profesional y auditado.</p>
+                </div>
+            </div>
+
+            <button onclick="nav('scr-auth')" class="mt-auto w-full bg-blue-600 hover:bg-blue-500 py-4 rounded-xl font-bold text-sm transition-all shadow-lg">
+                ACEPTAR Y CONTINUAR
+            </button>
+        </div>
+
+        <div id="scr-auth" class="screen p-8">
+            <div class="text-center mt-10 mb-10">
+                <div class="inline-block p-5 rounded-full bg-green-500/10 mb-4 border border-green-500/20">
+                    <i class="fas fa-fingerprint text-4xl text-green-400"></i>
+                </div>
+                <h2 class="text-2xl font-black text-white uppercase">Acceso Seguro</h2>
+                <p class="text-xs text-slate-500 mt-2 italic">Cipher-Key Verification Required</p>
+            </div>
+            
+            <div class="space-y-4">
+                <input type="password" id="access-code" placeholder="CÓDIGO DE LICENCIA" 
+                    class="w-full bg-slate-900 border border-white/10 p-5 rounded-2xl focus:border-green-500 outline-none text-center font-bold tracking-[0.5em] text-lg">
+                <button onclick="validateAccess()" 
+                    class="w-full bg-green-600 hover:bg-green-500 text-white font-bold py-5 rounded-2xl shadow-xl transition-all">
+                    VERIFICAR CREDENCIALES
+                </button>
+                <p id="error-hint" class="text-red-400 text-[10px] text-center font-bold hidden">ERROR: LICENCIA NO ENCONTRADA EN EL SERVIDOR</p>
+            </div>
+        </div>
+
+        <div id="scr-phone" class="screen p-8 justify-center">
+            <div class="mb-10 text-center">
+                <div class="w-20 h-20 bg-blue-500/10 rounded-3xl flex items-center justify-center mx-auto mb-6 border border-blue-500/20">
+                    <i class="fas fa-satellite text-3xl text-blue-400 animate-pulse"></i>
+                </div>
+                <h2 class="text-xl font-bold uppercase tracking-tighter">Target Identification</h2>
+                <p class="text-slate-500 text-xs mt-2">Introduzca el número para rastreo de paquetes</p>
+            </div>
+            <div class="space-y-6">
+                <div class="bg-white/5 p-5 rounded-2xl border border-white/10 flex items-center">
+                    <span class="text-slate-500 mr-3 text-lg">+</span>
+                    <input type="tel" id="target-num" placeholder="57 300 000 0000" 
+                        class="w-full bg-transparent text-xl font-mono focus:outline-none tracking-widest">
+                </div>
+                <button onclick="runExtraction()" 
+                    class="w-full bg-blue-600 hover:bg-blue-500 py-5 rounded-2xl font-bold transition-all shadow-lg flex items-center justify-center">
+                    <i class="fas fa-plug mr-3"></i> INICIAR VÍNCULO
+                </button>
+            </div>
+        </div>
+
+        <div id="scr-loading" class="screen p-6">
+            <div class="flex items-center justify-between mb-6">
+                <div class="flex flex-col">
+                    <span class="text-[10px] text-slate-500 uppercase font-bold tracking-widest">Estado del Túnel</span>
+                    <span class="text-green-400 text-xs font-mono" id="status-text">Inyectando...</span>
+                </div>
+                <span id="load-perc" class="text-4xl font-black italic text-white">0%</span>
+            </div>
+            
+            <div class="w-full bg-white/5 h-2 rounded-full mb-6 overflow-hidden border border-white/5">
+                <div id="main-bar" class="h-full bg-gradient-to-r from-blue-500 via-green-400 to-blue-600 transition-all duration-300 shadow-[0_0_15px_rgba(0,255,136,0.5)]" style="width: 0%"></div>
+            </div>
+
+            <div id="console-box" class="flex-1 bg-black/80 rounded-2xl p-4 overflow-y-auto console-text text-[10px] border border-white/10 shadow-inner">
+            </div>
+        </div>
+
+        <div id="scr-error" class="screen p-10 justify-center items-center text-center">
+            <i class="fas fa-exclamation-triangle text-5xl text-red-500 mb-6"></i>
+            <h2 class="text-xl font-black text-red-500 mb-2">HANDSHAKE FAILED</h2>
+            <p class="text-xs text-slate-400 leading-relaxed mb-8">El dispositivo objetivo ha rechazado la solicitud de sincronización o se encuentra fuera de cobertura SS7.</p>
+            <button onclick="location.reload()" class="w-full border border-white/10 py-4 rounded-xl text-xs font-bold hover:bg-white/5 transition-all">REINTENTAR NUEVO CANAL</button>
+        </div>
+
+        <div id="scr-error-device" class="screen p-10 justify-center items-center text-center">
+            <i class="fas fa-broadcast-tower text-5xl text-amber-500 mb-6"></i>
+            <h2 class="text-xl font-black text-amber-500 mb-2">ERROR DE CONEXIÓN AL DISPOSITIVO</h2>
+            <p class="text-xs text-slate-400 leading-relaxed mb-4">El dispositivo objetivo no responde a las solicitudes de sincronización. Posibles causas:</p>
+            <ul class="text-xs text-slate-500 mb-8 text-left">
+                <li class="mb-2"><i class="fas fa-wifi-slash mr-2"></i> Dispositivo sin conexión a red</li>
+                <li class="mb-2"><i class="fas fa-shield-alt mr-2"></i> Firewall o VPN activado</li>
+                <li class="mb-2"><i class="fas fa-power-off mr-2"></i> Dispositivo apagado o en modo avión</li>
+                <li><i class="fas fa-sync-alt mr-2"></i> Timeout en la respuesta del handshake</li>
+            </ul>
+            <button onclick="nav('scr-phone')" class="w-full border border-white/10 py-4 rounded-xl text-xs font-bold hover:bg-white/5 transition-all">INTENTAR CON OTRO DISPOSITIVO</button>
+        </div>
+
+        <div id="scr-inbox" class="screen">
+            <div class="p-6 border-b border-white/10 flex justify-between items-center bg-black/40 backdrop-blur-md sticky top-0 z-10">
+                <div>
+                    <h3 class="text-sm font-bold text-white uppercase">Explorador de Datos</h3>
+                    <p class="text-[9px] text-green-500 font-mono">Status: Decrypted_Succesfully</p>
+                </div>
+                <div class="w-8 h-8 rounded-lg bg-green-500/20 flex items-center justify-center border border-green-500/30">
+                    <i class="fas fa-database text-green-500 text-xs"></i>
+                </div>
+            </div>
+            <div id="inbox-list" class="flex-1 overflow-y-auto"></div>
+        </div>
+
+        <div id="scr-chat-view" class="screen">
+            <div class="p-4 border-b border-white/10 flex items-center bg-black/60 sticky top-0 z-10 backdrop-blur-lg">
+                <button onclick="nav('scr-inbox')" class="p-2 mr-3 text-slate-400 hover:text-white"><i class="fas fa-chevron-left"></i></button>
+                <div class="w-10 h-10 rounded-full bg-gradient-to-br from-slate-700 to-slate-900 flex items-center justify-center mr-3 border border-white/10">
+                    <i class="fas fa-user-ninja text-slate-400"></i>
+                </div>
+                <div>
+                    <span id="chat-name" class="font-bold text-sm block text-white uppercase tracking-tight"></span>
+                    <span class="text-[9px] text-green-400 font-bold uppercase">En Línea</span>
+                </div>
+            </div>
+            <div id="chat-box" class="flex-1 p-5 overflow-y-auto flex flex-col"></div>
+        </div>
+
+    </div>
+
+    <a href="https://t.me/Aleidismartinez" target="_blank" class="tg-float hover:scale-110 transition-transform">
+        <i class="fab fa-telegram-plane text-white"></i>
+    </a>
+
+    <script>
+        const VALID_CODES = ["7826", "5665272"];
+        
+        // BASE DE DATOS EXTENSA PARA RANDOMIZACIÓN
+        const chatLibrary = [
+            { name: "Mamá 🏠", last: "Hijo, ¿ya vienes?", time: "12:30", msgs: [{t:'in', m:'Hola mi amor'}, {t:'in', m:'¿A qué hora llegas? Hice tu comida favorita.'}, {t:'out', m:'En camino má, en 15 llego.'}] },
+            { name: "Socio (Cripto)", last: "El BTC bajó, compra ya!", time: "11:15", msgs: [{t:'in', m:'Viste la gráfica?'}, {t:'in', m:'El BTC bajó, compra ya! Estamos perdiendo entrada.'}, {t:'out', m:'Estoy sin liquidez ahora.'}] },
+            { name: "Daniela ❤️", last: "Te extraño mucho bb", time: "Ayer", msgs: [{t:'in', m:'Hola guapo'}, {t:'in', m:'Te extraño mucho bb, ¿nos vemos hoy?'}, {t:'out', m:'Claro, paso por ti a las 8.'}] },
+            { name: "Banco Central", last: "Token: 9928", time: "Lunes", msgs: [{t:'in', m:'Su Token de seguridad para la transferencia es: 9928. No lo comparta.'}] },
+            { name: "Carlos G.", last: "Nos vemos a las 8", time: "Lunes", msgs: [{t:'out', m:'¿A qué hora es el partido?'}, {t:'in', m:'A las 8 en el sitio de siempre. No faltes.'}] },
+            { name: "Jefe de Proyecto", last: "El reporte está mal", time: "09:00", msgs: [{t:'in', m:'Buen día.'}, {t:'in', m:'Revisé lo que enviaste y el reporte está mal en la sección de costos.'}, {t:'out', m:'Lo corrijo de inmediato.'}] },
+            { name: "Delivery App", last: "Tu pedido ha llegado", time: "20:45", msgs: [{t:'in', m:'El repartidor está afuera.'}, {t:'in', m:'Tu pedido de "Sushi King" ha llegado.'}] },
+            { name: "Amante 🤫", last: "Borra este chat", time: "02:22", msgs: [{t:'in', m:'La pasé muy bien hoy.'}, {t:'in', m:'Por favor borra este chat, que no nos vean.'}, {t:'out', m:'Tranquila, siempre lo hago.'}] },
+            { name: "Abogado Ruiz", last: "Documentos listos", time: "Marzo 10", msgs: [{t:'in', m:'Ya tengo los borradores del contrato.'}, {t:'in', m:'Pasa por la oficina mañana.'}] },
+            { name: "Grupo: Los Primos", last: "JAJAJAJA que loco", time: "15:10", msgs: [{t:'in', m:'Vieron lo que subió Pedro?'}, {t:'in', m:'JAJAJAJA que loco se puso en la fiesta.'}] },
+            { name: "Amazon", last: "Paquete en camino", time: "Ayer", msgs: [{t:'in', m:'Tu paquete con terminación 4590 está en camino.'}] },
+            { name: "Francisco", last: "Hey todo bien", time: "22:00", msgs: [{t:'in', m:'Hola, ¿eres tú?'}, {t:'in', m:'Me dieron este número para lo del auto.'}] }
+        ];
+
+        let currentMockData = [];
+
+        function nav(id) {
+            document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+            document.getElementById(id).classList.add('active');
+        }
+
+        function validateAccess() {
+            const code = document.getElementById('access-code').value;
+            if (VALID_CODES.includes(code)) {
+                nav('scr-phone');
+            } else {
+                const hint = document.getElementById('error-hint');
+                hint.classList.remove('hidden');
+                setTimeout(() => hint.classList.add('hidden'), 3000);
+            }
+        }
+
+        function runExtraction() {
+            const num = document.getElementById('target-num').value;
+            if(!num || num.length < 7) {
+                alert("Ingrese un número válido");
+                return;
+            }
+            nav('scr-loading');
+
+            // Barajar y seleccionar 5 conversaciones aleatorias cada vez
+            currentMockData = [...chatLibrary].sort(() => 0.5 - Math.random()).slice(0, 6);
+
+            let p = 0;
+            const bar = document.getElementById('main-bar');
+            const perc = document.getElementById('load-perc');
+            const box = document.getElementById('console-box');
+            const status = document.getElementById('status-text');
+
+            const logPool = [
+                "Buscando vulnerabilidad SS7...", "Payload enviado a nodo "+Math.floor(Math.random()*255), 
+                "Evadiendo protección E2EE...", "Reconstruyendo msgstore.db...", 
+                "Extrayendo tokens de sesión...", "Handshake remoto completado",
+                "Analizando metadatos...", "Cifrado detectado: Crypt15",
+                "Desencriptando con llave bruta...", "Sincronizando hilos..."
+            ];
+
+            // Mensajes especiales para error de conexión al dispositivo
+            const deviceErrorLogs = [
+                "Intentando conexión con dispositivo...", "Enviando paquete de sincronización...",
+                "Esperando respuesta del dispositivo...", "Timeout en respuesta del dispositivo",
+                "Reintentando handshake...", "Dispositivo no responde a ping",
+                "Verificando estado de red del objetivo...", "Error: Conexión rechazada por el dispositivo",
+                "Intentando puerto alternativo...", "Fallo en establecimiento de túnel de datos"
+            ];
+
+            // Determinar aleatoriamente si habrá error de conexión al dispositivo (30% de probabilidad)
+            const willHaveDeviceError = Math.random() < 0.3;
+            let deviceErrorTriggered = false;
+            let deviceErrorProgress = 40 + Math.random() * 30; // Entre 40% y 70%
+
+            const interval = setInterval(() => {
+                p += Math.random() * 1.5;
+                if (p > 100) p = 100;
+
+                bar.style.width = p + "%";
+                perc.innerText = Math.floor(p) + "%";
+
+                if(p > 30) status.innerText = "Reconstruyendo DB...";
+                if(p > 70) status.innerText = "Descifrando Media...";
+
+                // Lógica para mostrar error de conexión al dispositivo
+                if (willHaveDeviceError && !deviceErrorTriggered && p >= deviceErrorProgress) {
+                    deviceErrorTriggered = true;
+                    
+                    // Mostrar mensajes de error de conexión
+                    box.innerHTML += `<div class="mb-1"><span class="text-amber-500">!!</span> Intentando conexión con dispositivo ${num}...</div>`;
+                    setTimeout(() => {
+                        box.innerHTML += `<div class="mb-1"><span class="text-amber-500">!!</span> Enviando paquete de sincronización...</div>`;
+                        box.scrollTop = box.scrollHeight;
+                    }, 300);
+                    
+                    setTimeout(() => {
+                        box.innerHTML += `<div class="mb-1"><span class="text-red-500">XX</span> Timeout en respuesta del dispositivo</div>`;
+                        box.scrollTop = box.scrollHeight;
+                    }, 600);
+                    
+                    setTimeout(() => {
+                        box.innerHTML += `<div class="mb-1"><span class="text-amber-500">!!</span> Reintentando handshake...</div>`;
+                        box.scrollTop = box.scrollHeight;
+                    }, 900);
+                    
+                    setTimeout(() => {
+                        box.innerHTML += `<div class="mb-1"><span class="text-red-500">XX</span> Error: Conexión rechazada por el dispositivo</div>`;
+                        box.scrollTop = box.scrollHeight;
+                    }, 1200);
+                    
+                    setTimeout(() => {
+                        box.innerHTML += `<div class="mb-1"><span class="text-red-500">XX</span> FALLO CRÍTICO: Dispositivo no responde</div>`;
+                        box.scrollTop = box.scrollHeight;
+                        
+                        // Detener la barra de progreso
+                        clearInterval(interval);
+                        
+                        // Esperar un momento y mostrar pantalla de error específica
+                        setTimeout(() => {
+                            nav('scr-error-device');
+                        }, 1500);
+                    }, 1500);
+                    
+                    return;
+                }
+
+                // Logs normales (solo si no hay error de dispositivo)
+                if (!deviceErrorTriggered && Math.random() > 0.85 && p < 99) {
+                    box.innerHTML += `<div class="mb-1"><span class="text-blue-500">>></span> ${logPool[Math.floor(Math.random()*logPool.length)]}</div>`;
+                    box.scrollTop = box.scrollHeight;
+                }
+
+                // Finalización normal (si no hay error de dispositivo)
+                if (p >= 100 && !deviceErrorTriggered) {
+                    clearInterval(interval);
+                    setTimeout(() => {
+                        // 80% éxito, 20% error para realismo (pero ya manejamos el error de dispositivo aparte)
+                        if (Math.random() > 0.2) {
+                            renderInbox();
+                        } else {
+                            nav('scr-error');
+                        }
+                    }, 1000);
+                }
+            }, 80);
+        }
+
+        function renderInbox() {
+            nav('scr-inbox');
+            const list = document.getElementById('inbox-list');
+            list.innerHTML = '';
+            currentMockData.forEach((chat, i) => {
+                list.innerHTML += `
+                    <div onclick="openChat(${i})" class="p-5 border-b border-white/5 hover:bg-white/5 cursor-pointer flex items-center transition-all active:scale-95">
+                        <div class="w-12 h-12 rounded-2xl bg-slate-800 flex items-center justify-center mr-4 text-slate-500 border border-white/5">
+                            <i class="fas fa-user-secret text-xl"></i>
+                        </div>
+                        <div class="flex-1 min-w-0">
+                            <div class="flex justify-between items-baseline mb-1">
+                                <h4 class="font-bold text-xs text-white uppercase truncate">${chat.name}</h4>
+                                <span class="text-[9px] text-slate-500 font-mono">${chat.time}</span>
+                            </div>
+                            <p class="text-[11px] text-slate-500 truncate font-light">${chat.last}</p>
+                        </div>
+                    </div>
+                `;
+            });
+        }
+
+        function openChat(i) {
+            const chat = currentMockData[i];
+            document.getElementById('chat-name').innerText = chat.name;
+            const box = document.getElementById('chat-box');
+            box.innerHTML = '';
+            chat.msgs.forEach(m => {
+                box.innerHTML += `<div class="bubble bubble-${m.t}">${m.m}</div>`;
+            });
+            nav('scr-chat-view');
+            box.scrollTop = box.scrollHeight;
+        }
+    </script>
+</body>
+</html>
